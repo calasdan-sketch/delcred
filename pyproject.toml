@@ -9,13 +9,18 @@ description = "Short-lived, per-task, per-user-scoped credentials for AI agents 
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
-authors = [{ name = "Calas Automations Inc." }]
+authors = [{ name = "Calas Automations Inc.", email = "calasdan-sketch@users.noreply.github.com" }]
 keywords = ["agents", "oauth", "delegation", "credentials", "zero-trust", "rfc8693"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Operating System :: POSIX",
+    "Environment :: Console",
     "Topic :: Security",
 ]
 dependencies = [
@@ -26,6 +31,12 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+
+[project.urls]
+Homepage = "https://github.com/calasdan-sketch/delcred"
+Repository = "https://github.com/calasdan-sketch/delcred"
+Issues = "https://github.com/calasdan-sketch/delcred/issues"
+Changelog = "https://github.com/calasdan-sketch/delcred/blob/main/CHANGELOG.md"
 
 [project.scripts]
 delcred = "delcred.cli:main"

@@ -1,53 +1,74 @@
-# delcred — delegated credentials for AI agents
+<!-- Image URLs are absolute on purpose: GitHub resolves relative paths, PyPI does not. -->
+![delcred: Short-lived credentials for AI agents, not your real keys.](https://raw.githubusercontent.com/calasdan-sketch/delcred/main/docs/brand/delcred-banner.png)
 
-**Stop giving agents your real API keys.** delcred mints short-lived,
-per-task, per-user-scoped credentials for agents: one credential naming both
-the human (`sub`) and the agent (`act`), pinned to a single API, expiring in
-minutes. Revoke the agent without locking out the human.
+> **Security notice: upgrade from 0.2.0.** 0.2.0 has a policy bypass for setups that register an external IdP (see [SECURITY.md](https://github.com/calasdan-sketch/delcred/blob/main/SECURITY.md)). Use 0.2.1 or later: `pip install -U delcred`.
+>
+> **Platform: Linux and macOS only.** delcred relies on `fcntl` file locks and POSIX `0600` permission checks; on Windows `import delcred` raises a clear `ImportError` (and the test suite is skipped). On a Windows machine, run it inside WSL (the 141-test suite passes there).
 
-Agents get *capability-shaped* credentials (a scoped JWT or an opaque `dk_…`
-key), never the underlying secret. The built-in key broker is the redemption
-half of delegation.
+**delcred mints short-lived, per-task, per-user-scoped credentials for AI agents, so you can stop giving agents your real API keys.** One credential names both the human (`sub`) and the agent (`act`), is pinned to a single API, and expires in minutes. Revoke the agent without locking out the human.
 
-**Platform: Linux and macOS only.** delcred relies on `fcntl` file locks and
-POSIX `0600` permission checks; on Windows `import delcred` raises a clear
-`ImportError` (and the test suite is skipped). On a Windows machine, run it
-inside WSL (the 141-test suite passes there).
-
-**Upgrade from 0.2.0:** 0.2.0 has a policy bypass for setups that register an
-external IdP (see SECURITY.md). Use 0.2.1 or later: `pip install -U delcred`.
-
-```
-pip install delcred
-delcred init
-# edit ~/.delcred/policy.yaml — one grant per (user, agent) pair
+```bash
+pip install delcred && delcred init
 ```
 
-## 30-second tour
+Then edit `~/.delcred/policy.yaml`: one grant per (user, agent) pair. Nothing is allowed until a grant exists.
+
+A real run (Ubuntu under WSL, throwaway home folder; token trimmed to 30 characters):
+
+```
+$ delcred init
+initialized delcred home at /tmp/dd/home/.delcred
+  issuer key : 0600, never leaves this directory
+  policy     : /tmp/dd/home/.delcred/policy.yaml  (edit your grants there)
+$ delcred exchange --subject-token-file user.jwt --actor-token-file agent.jwt                    --scope invoices:read --resource https://api.acme.test/v1 > tok.jwt
+# sub=u_alice act=billing-agent scope='invoices:read' resource=https://api.acme.test/v1 ttl=900s jti=SCacxuktABz_LuNyISVvGA
+$ cut -c1-30 tok.jwt
+eyJhbGciOiJFZERTQSIsInR5cCI6Im
+$ delcred verify "$(cat tok.jwt)" --resource https://api.acme.test/v1
+VALID  sub=u_alice act=billing-agent scope='invoices:read' aud=https://api.acme.test/v1 exp_in=900s jti=SCacxuktABz_LuNyISVvGA
+$ delcred revoke --agent billing-agent --reason "suspected prompt injection"
+revoked ALL credentials for agent 'billing-agent' (user unaffected)
+$ delcred exchange ... ; echo "exit $?"
+exchange denied: agent is revoked: agent 'billing-agent' revoked: suspected prompt injection
+exit 3
+```
+
+- **Agents get capability-shaped credentials, never the underlying secret.** A scoped JWT or an opaque `dk_...` key. The built-in key broker is the redemption half of delegation.
+- **Deny by default, short by default.** A grant in `policy.yaml` is the only thing that lets an exchange mint. Default lifetime 15 minutes, hard cap 60.
+- **Kill switches that do not hit the human.** Revoke one token, one agent, or one user. Checked on every verify.
+
+[![Release](https://github.com/calasdan-sketch/delcred/actions/workflows/release.yml/badge.svg)](https://github.com/calasdan-sketch/delcred/actions/workflows/release.yml)
+[![PyPI](https://img.shields.io/pypi/v/delcred)](https://pypi.org/project/delcred/)
+![License](https://img.shields.io/badge/license-MIT-blue)
+![Python](https://img.shields.io/pypi/pyversions/delcred)
+
+---
+
+## Quickstart (30-second tour)
 
 ```bash
 # 1. identities (agent = actor_token, user = subject_token)
 delcred agent-token billing-agent > /tmp/agent.jwt
 delcred user-token u_alice > /tmp/user.jwt        # dev only; prod uses your IdP's JWT
 
-# 2. exchange → delegation (RFC 8693 style).
-#    Prefer files/env over CLI args — command lines are visible in `ps`.
-delcred exchange --subject-token-file /tmp/user.jwt \
-                 --actor-token-file   /tmp/agent.jwt \
-                 --scope "invoices:read" --resource https://api.acme.test/v1
+# 2. exchange -> delegation (RFC 8693 style).
+#    Prefer files/env over CLI args: command lines are visible in `ps`.
+delcred exchange --subject-token-file /tmp/user.jwt                  --actor-token-file   /tmp/agent.jwt                  --scope "invoices:read" --resource https://api.acme.test/v1
 # ($DELCRED_SUBJECT_TOKEN / $DELCRED_ACTOR_TOKEN work too)
-# → eyJhbGciOiJFZERTQSIs...   (15-min JWT: sub=u_alice, act=billing-agent)
+# -> eyJhbGciOiJFZERTQSIs...   (15-min JWT: sub=u_alice, act=billing-agent)
 
 # 3. or an opaque API-key-shaped credential instead of a JWT
 delcred exchange ... --as-api-key
-# → dk_7f3a...
+# -> dk_7f3a...
 
-# 4. verify — --resource is REQUIRED (audience pinning is the confused-deputy defense)
+# 4. verify: --resource is REQUIRED (audience pinning is the confused-deputy defense)
 delcred verify <token> --resource https://api.acme.test/v1
 
-# 5. revoke the agent — the human is untouched
+# 5. revoke the agent: the human is untouched
 delcred revoke --agent billing-agent --reason "suspected prompt injection"
 ```
+
+Run `delcred doctor` after `init` and after every policy edit (see [Limits up front](#limits-up-front)).
 
 ## External IdPs (production subject tokens)
 
@@ -177,7 +198,7 @@ Dry-run: `delcred policy check --user u_alice --agent billing-agent --scope invo
   controls the delcred home defines agent identities. Host access control
   *is* the identity root.
 
-## Limitations (read before production)
+## Limits up front (read before production)
 
 Run `delcred doctor` first: a read-only check of home (0700) and issuer key
 (0600) permissions, policy syntax, grants (exact http(s) resource URLs, no
@@ -221,6 +242,11 @@ python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 
 Layout: `delcred/{tokens,keys,policy,exchange,revocation,broker,audit,cli,server,sidecar}.py`
 
-## License
+## Docs and links
 
-MIT — Calas Automations Inc.
+- [Changelog](https://github.com/calasdan-sketch/delcred/blob/main/CHANGELOG.md)
+- [Security policy](https://github.com/calasdan-sketch/delcred/blob/main/SECURITY.md)
+- [Report an issue](https://github.com/calasdan-sketch/delcred/issues)
+- License: MIT, Calas Automations Inc. ([LICENSE](https://github.com/calasdan-sketch/delcred/blob/main/LICENSE))
+
+Made by Calas Automations (CAL-us). Need help? Call Cara 431-244-9026.
