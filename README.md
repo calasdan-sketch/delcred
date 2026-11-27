@@ -1,7 +1,7 @@
 <!-- Image URLs are absolute on purpose: GitHub resolves relative paths, PyPI does not. -->
-![delcred: Short-lived credentials for AI agents, not your real keys.](https://raw.githubusercontent.com/calasdan-sketch/delcred/main/docs/brand/delcred-banner.png)
+![delcred: Short-lived credentials for AI agents, not your real keys.](https://raw.githubusercontent.com/calasdan-sketch/delcred/master/docs/brand/delcred-banner.png)
 
-> **Security notice: upgrade from 0.2.0.** 0.2.0 has a policy bypass for setups that register an external IdP (see [SECURITY.md](https://github.com/calasdan-sketch/delcred/blob/main/SECURITY.md)). Use 0.2.1 or later: `pip install -U delcred`.
+> **Security notice: upgrade from 0.2.0.** 0.2.0 has a policy bypass for setups that register an external IdP (see [SECURITY.md](https://github.com/calasdan-sketch/delcred/blob/master/SECURITY.md)). Use 0.2.1 or later: `pip install -U delcred`.
 >
 > **Platform: Linux and macOS only.** delcred relies on `fcntl` file locks and POSIX `0600` permission checks; on Windows `import delcred` raises a clear `ImportError` (and the test suite is skipped). On a Windows machine, run it inside WSL (the 141-test suite passes there).
 
@@ -244,9 +244,9 @@ Layout: `delcred/{tokens,keys,policy,exchange,revocation,broker,audit,cli,server
 
 ## Docs and links
 
-- [Changelog](https://github.com/calasdan-sketch/delcred/blob/main/CHANGELOG.md)
-- [Security policy](https://github.com/calasdan-sketch/delcred/blob/main/SECURITY.md)
+- [Changelog](https://github.com/calasdan-sketch/delcred/blob/master/CHANGELOG.md)
+- [Security policy](https://github.com/calasdan-sketch/delcred/blob/master/SECURITY.md)
 - [Report an issue](https://github.com/calasdan-sketch/delcred/issues)
-- License: MIT, Calas Automations Inc. ([LICENSE](https://github.com/calasdan-sketch/delcred/blob/main/LICENSE))
+- License: MIT, Calas Automations Inc. ([LICENSE](https://github.com/calasdan-sketch/delcred/blob/master/LICENSE))
 
 Made by Calas Automations (CAL-us). Need help? Call Cara 431-244-9026.
