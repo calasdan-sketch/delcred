@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2 (2026-11-27)
+
+Docs and packaging only: branded README, security and upgrade-from-0.2.0 notices. No code changes.
+
 ## 0.2.1 (2026-11-08)
 
 **SECURITY: fixed an IdP bypass present in 0.2.0. Upgrade.**
