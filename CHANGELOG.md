@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.1 (unreleased)
+## 0.2.1 (2026-11-08)
 
 **SECURITY: fixed an IdP bypass present in 0.2.0. Upgrade.**
 

@@ -5,14 +5,17 @@ per-task, per-user-scoped credentials for agents: one credential naming both
 the human (`sub`) and the agent (`act`), pinned to a single API, expiring in
 minutes. Revoke the agent without locking out the human.
 
-This is **market-gap #1 (Agent Identity & Delegated Credentials) merged with
-#10 (Agent API Key Broker)** — the broker is the redemption half of
-delegation: agents get *capability-shaped* credentials (a scoped JWT or an
-opaque `dk_…` key), never the underlying secret.
+Agents get *capability-shaped* credentials (a scoped JWT or an opaque `dk_…`
+key), never the underlying secret. The built-in key broker is the redemption
+half of delegation.
 
 **Platform: Linux and macOS only.** delcred relies on `fcntl` file locks and
 POSIX `0600` permission checks; on Windows `import delcred` raises a clear
-`ImportError` (and the test suite is skipped).
+`ImportError` (and the test suite is skipped). On a Windows machine, run it
+inside WSL (the 141-test suite passes there).
+
+**Upgrade from 0.2.0:** 0.2.0 has a policy bypass for setups that register an
+external IdP (see SECURITY.md). Use 0.2.1 or later: `pip install -U delcred`.
 
 ```
 pip install delcred
