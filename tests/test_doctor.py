@@ -14,8 +14,12 @@ def doctor(home, capsys):
 
 
 def _grant(home, **over):
-    g = {"scopes": '["invoices:read"]', "resources": '["https://api.acme.test/v1"]',
-         "max_ttl": "900", "single_use": "false"}
+    g = {
+        "scopes": '["invoices:read"]',
+        "resources": '["https://api.acme.test/v1"]',
+        "max_ttl": "900",
+        "single_use": "false",
+    }
     g.update(over)
     (home / "policy.yaml").write_text(
         "grants:\n  - user: u_alice\n    agent: billing-agent\n"
@@ -56,14 +60,17 @@ def test_policy_unparseable(home, capsys):
     assert code == 1 and "policy.yaml" in out
 
 
-@pytest.mark.parametrize("over, needle", [
-    ({"resources": "[]"}, "resources"),
-    ({"resources": '["https://api.acme.test/*"]'}, "resource"),
-    ({"resources": '["api.acme.test"]'}, "resource"),
-    ({"scopes": '["invoices:*"]'}, "scope"),
-    ({"max_ttl": "7200"}, "max_ttl"),
-    ({"single_use": '"yes"'}, "single_use"),
-])
+@pytest.mark.parametrize(
+    "over, needle",
+    [
+        ({"resources": "[]"}, "resources"),
+        ({"resources": '["https://api.acme.test/*"]'}, "resource"),
+        ({"resources": '["api.acme.test"]'}, "resource"),
+        ({"scopes": '["invoices:*"]'}, "scope"),
+        ({"max_ttl": "7200"}, "max_ttl"),
+        ({"single_use": '"yes"'}, "single_use"),
+    ],
+)
 def test_grant_lint(home, capsys, over, needle):
     os.chmod(home, 0o700)
     _grant(home, **over)

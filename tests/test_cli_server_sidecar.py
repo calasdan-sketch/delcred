@@ -185,9 +185,7 @@ def test_server_exchange_and_verify(live_server, server_home):
     )
     assert code == 200, body
     assert body["claims"]["sub"] == "u_alice"
-    code, body = _post(
-        live_server, "/verify", {"token": body["credential"], "resource": RES}
-    )
+    code, body = _post(live_server, "/verify", {"token": body["credential"], "resource": RES})
     assert code == 200 and body["valid"] is True
 
 
@@ -253,9 +251,7 @@ def test_server_broker_redeem(live_server, server_home):
 def test_sidecar_credential_caching(home, subject, actor):
     from delcred import sidecar
 
-    sidecar._ProxyHandler.mapping = {
-        "api.acme.test": "invoices:read|https://api.acme.test/v1"
-    }
+    sidecar._ProxyHandler.mapping = {"api.acme.test": "invoices:read|https://api.acme.test/v1"}
     sidecar._ProxyHandler.user_token = subject
     sidecar._ProxyHandler.agent_token = actor
     sidecar._ProxyHandler.base = home
@@ -480,7 +476,9 @@ def test_cli_trust_add(tmp_path, cli_home, capsys):
         .public_key()
         .public_bytes(serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo)
     )
-    run_cli("trust-add", "--iss", "https://idp.example.com", "--key-file", str(pub_path), home=cli_home)
+    run_cli(
+        "trust-add", "--iss", "https://idp.example.com", "--key-file", str(pub_path), home=cli_home
+    )
     out = capsys.readouterr().out
     assert "trusted issuer https://idp.example.com" in out
     from delcred.trust import trusted_issuers
@@ -496,3 +494,10 @@ def test_policy_rejects_non_string_scope_resource(home):
         pol.check("u_alice", "billing-agent", ["invoices:read"], RES, 60)
     with pytest.raises(PolicyError):
         pol.check("u_alice", "billing-agent", "invoices:read", None, 60)
+
+
+def test_cli_version_flag(capsys):
+    with pytest.raises(SystemExit) as e:
+        build_parser().parse_args(["--version"])
+    assert e.value.code == 0
+    assert capsys.readouterr().out.strip() == f"delcred {delcred.__version__}"

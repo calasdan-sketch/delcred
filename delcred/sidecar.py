@@ -94,9 +94,7 @@ class _ProxyHandler(BaseHTTPRequestHandler):
             scope=scope,
             resource=resource,
             requested_token_type=(
-                TOKEN_TYPE_BROKER_KEY
-                if as_key
-                else "urn:ietf:params:oauth:token-type:jwt"
+                TOKEN_TYPE_BROKER_KEY if as_key else "urn:ietf:params:oauth:token-type:jwt"
             ),
             ttl=900,
             base=cls.base,

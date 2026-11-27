@@ -93,9 +93,7 @@ def test_broker_raw_key_never_stored(home, subject, actor):
 
 def test_broker_expired_rejected(home):
     b = Broker(home)
-    key = b.issue(
-        user="u", agent="a", scope="x", resource=RES, ttl=-5, delegation_jwt="dummy"
-    )
+    key = b.issue(user="u", agent="a", scope="x", resource=RES, ttl=-5, delegation_jwt="dummy")
     with pytest.raises(BrokerError, match="invalid API key"):
         b.redeem(key)
 
@@ -148,12 +146,8 @@ def test_broker_single_use_burns(home):
 
 def test_broker_prune(home):
     b = Broker(home)
-    b.issue(
-        user="u", agent="a", scope="x", resource=RES, ttl=-5, delegation_jwt="dummy"
-    )
-    b.issue(
-        user="u", agent="a", scope="x", resource=RES, ttl=500, delegation_jwt="dummy"
-    )
+    b.issue(user="u", agent="a", scope="x", resource=RES, ttl=-5, delegation_jwt="dummy")
+    b.issue(user="u", agent="a", scope="x", resource=RES, ttl=500, delegation_jwt="dummy")
     assert b.prune() == 1
 
 
@@ -204,8 +198,7 @@ def test_broker_redeem_failure_is_audited(home):
         Broker(home).redeem("dk_nonexistent")
     events = AuditLog(home).tail(3)
     assert any(
-        e["event"] == "broker_redeem_failed" and e["reason"] == "unknown_key"
-        for e in events
+        e["event"] == "broker_redeem_failed" and e["reason"] == "unknown_key" for e in events
     )
     # and the audit log contains no key material
     assert "dk_nonexistent" not in AuditLog(home).path.read_text()

@@ -61,10 +61,7 @@ def _read_secret(args, name: str, env: str) -> str:
     value = os.environ.get(env)
     if value:
         return value.strip()
-    sys.exit(
-        f"need one of --{name.replace('_', '-')} / "
-        f"--{name.replace('_', '-')}-file / ${env}"
-    )
+    sys.exit(f"need one of --{name.replace('_', '-')} / --{name.replace('_', '-')}-file / ${env}")
 
 
 def cmd_exchange(args):
@@ -72,9 +69,7 @@ def cmd_exchange(args):
     actor_token = _read_secret(args, "actor_token", "DELCRED_ACTOR_TOKEN")
     try:
         result_type = (
-            TOKEN_TYPE_BROKER_KEY
-            if args.as_api_key
-            else "urn:ietf:params:oauth:token-type:jwt"
+            TOKEN_TYPE_BROKER_KEY if args.as_api_key else "urn:ietf:params:oauth:token-type:jwt"
         )
         from delcred.exchange import exchange as _exchange
 
@@ -104,9 +99,7 @@ def cmd_exchange(args):
 
 def cmd_verify(args):
     try:
-        claims = delcred.verify(
-            args.token, expected_resource=args.resource, base=_base(args)
-        )
+        claims = delcred.verify(args.token, expected_resource=args.resource, base=_base(args))
     except (TokenError, ExchangeError) as e:
         print(f"INVALID: {e}", file=sys.stderr)
         sys.exit(4)
@@ -288,9 +281,7 @@ def cmd_sidecar(args):
     for item in args.map or []:
         upstream, _, spec = item.partition("=")
         if not upstream or not spec or "|" not in spec:
-            sys.exit(
-                f"bad --map entry {item!r}; want upstream=scope|resource[|api-key]"
-            )
+            sys.exit(f"bad --map entry {item!r}; want upstream=scope|resource[|api-key]")
         mapping[upstream] = spec
     run_sidecar(
         port=args.port,
@@ -307,6 +298,7 @@ def build_parser() -> argparse.ArgumentParser:
         description="Short-lived, per-task, per-user-scoped credentials for AI agents.",
     )
     p.add_argument("--home", help="delcred home dir (default ~/.delcred)")
+    p.add_argument("--version", action="version", version=f"delcred {delcred.__version__}")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     s = sub.add_parser("init", help="create issuer keypair + default policy")
@@ -340,16 +332,10 @@ def build_parser() -> argparse.ArgumentParser:
         help="agent token (prefer --actor-token-file or $DELCRED_ACTOR_TOKEN)",
     )
     s.add_argument("--actor-token-file", help="file containing the agent token")
-    s.add_argument(
-        "--scope", required=True, help="space-delimited, e.g. 'invoices:read'"
-    )
-    s.add_argument(
-        "--resource", required=True, help="RFC 8707 resource indicator (URL)"
-    )
+    s.add_argument("--scope", required=True, help="space-delimited, e.g. 'invoices:read'")
+    s.add_argument("--resource", required=True, help="RFC 8707 resource indicator (URL)")
     s.add_argument("--ttl", type=int, default=900)
-    s.add_argument(
-        "--as-api-key", action="store_true", help="issue opaque dk_… key instead of JWT"
-    )
+    s.add_argument("--as-api-key", action="store_true", help="issue opaque dk_… key instead of JWT")
     s.add_argument(
         "--quiet-claims",
         action="store_true",
@@ -422,8 +408,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument(
         "--agent-token",
         default=None,
-        help="sidecar's agent token (prefer --agent-token-file or "
-        "$DELCRED_SIDECAR_AGENT_TOKEN)",
+        help="sidecar's agent token (prefer --agent-token-file or $DELCRED_SIDECAR_AGENT_TOKEN)",
     )
     s.add_argument("--agent-token-file", help="file containing the sidecar's agent token")
     s.set_defaults(func=cmd_sidecar)
@@ -431,9 +416,7 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("doctor", help="read-only check of home perms, policy and trust config")
     s.set_defaults(func=cmd_doctor)
 
-    s = sub.add_parser(
-        "trust-add", help="trust an external IdP's subject tokens (by issuer)"
-    )
+    s = sub.add_parser("trust-add", help="trust an external IdP's subject tokens (by issuer)")
     s.add_argument("--iss", required=True, help="issuer URL, e.g. https://idp.example.com")
     s.add_argument(
         "--key-file",

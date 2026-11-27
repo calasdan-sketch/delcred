@@ -47,9 +47,7 @@ class ExchangeResult:
 
 def _require_kind(claims: dict[str, Any], kind: str, role: str) -> None:
     if claims.get("kind") != kind:
-        raise ExchangeError(
-            f"{role} token has kind={claims.get('kind')!r}; expected {kind!r}"
-        )
+        raise ExchangeError(f"{role} token has kind={claims.get('kind')!r}; expected {kind!r}")
 
 
 def exchange(
@@ -100,9 +98,7 @@ def exchange(
     for claims, role in ((sub_claims, "user"), (act_claims, "agent")):
         revoked, why = revocations.is_revoked(claims)
         if revoked:
-            audit.record(
-                "exchange_failed", reason=f"{role}_revoked", user=user, agent=agent
-            )
+            audit.record("exchange_failed", reason=f"{role}_revoked", user=user, agent=agent)
             raise ExchangeError(f"{role} is revoked: {why}")
 
     # 4. Policy check: deny by default, scope ⊆ grant, exact resource match.
@@ -167,9 +163,7 @@ def exchange(
             jti=claims["jti"],
             single_use=single_use,
         )
-        return ExchangeResult(
-            requested_token_type, delegation_jwt, claims, effective_ttl
-        )
+        return ExchangeResult(requested_token_type, delegation_jwt, claims, effective_ttl)
 
     raise ExchangeError(f"unsupported requested_token_type: {requested_token_type}")
 
@@ -193,9 +187,7 @@ def verify(
     audit = AuditLog(home_)
     revocations = RevocationList(home_)
 
-    claims = tokens.verify_delegation_token(
-        token, expected_resource=expected_resource, base=home_
-    )
+    claims = tokens.verify_delegation_token(token, expected_resource=expected_resource, base=home_)
     revoked, why = revocations.is_revoked(claims)
     if revoked:
         audit.record(

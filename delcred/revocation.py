@@ -54,9 +54,7 @@ class RevocationList:
             finally:
                 fcntl.flock(f, fcntl.LOCK_UN)
 
-    def revoke_jti(
-        self, jti: str, reason: str = "", expires_at: int | None = None
-    ) -> None:
+    def revoke_jti(self, jti: str, reason: str = "", expires_at: int | None = None) -> None:
         self._append(
             {
                 "type": "jti",
@@ -69,19 +67,13 @@ class RevocationList:
 
     def revoke_agent(self, agent: str, reason: str = "") -> None:
         """Kill switch: invalidate every token ever minted for this agent."""
-        self._append(
-            {"type": "agent", "agent": agent, "revoked_at": _now(), "reason": reason}
-        )
+        self._append({"type": "agent", "agent": agent, "revoked_at": _now(), "reason": reason})
 
     def revoke_user(self, user: str, reason: str = "") -> None:
         """Kill switch: invalidate every token delegated by this user."""
-        self._append(
-            {"type": "user", "user": user, "revoked_at": _now(), "reason": reason}
-        )
+        self._append({"type": "user", "user": user, "revoked_at": _now(), "reason": reason})
 
-    def burn_once(
-        self, jti: str, reason: str = "", expires_at: int | None = None
-    ) -> bool:
+    def burn_once(self, jti: str, reason: str = "", expires_at: int | None = None) -> bool:
         """Atomically burn a jti iff it is not already denylisted.
 
         Returns True when this call performed the burn, False when the jti

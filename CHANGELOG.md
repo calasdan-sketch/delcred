@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3 (2026-11-27)
+
+Added `delcred --version`. Removed tracked `.pyc` files from the repo (packaging unchanged; the 0.2.1 advisory fix is untouched).
+
 ## 0.2.2 (2026-11-27)
 
 Docs and packaging only: branded README, security and upgrade-from-0.2.0 notices. No code changes.

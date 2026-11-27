@@ -82,11 +82,15 @@ def trusted_issuer_algs(base: Path | None = None) -> dict:
         raise TrustConfigError(f"cannot parse {p}: {e}") from e
     raw = data.get("trusted_issuers") or {}
     if not isinstance(raw, dict):
-        raise TrustConfigError("policy.yaml: 'trusted_issuers' must be a mapping of iss -> key file")
+        raise TrustConfigError(
+            "policy.yaml: 'trusted_issuers' must be a mapping of iss -> key file"
+        )
     out: dict = {}
     for iss, entry in raw.items():
         if not isinstance(iss, str) or not iss:
-            raise TrustConfigError("policy.yaml: trusted_issuers keys must be non-empty issuer strings")
+            raise TrustConfigError(
+                "policy.yaml: trusted_issuers keys must be non-empty issuer strings"
+            )
         if iss == ISSUER_ID:
             raise TrustConfigError(
                 f"policy.yaml: trusted_issuers must not shadow the local issuer {ISSUER_ID!r}"
@@ -95,12 +99,16 @@ def trusted_issuer_algs(base: Path | None = None) -> dict:
         if isinstance(entry, dict):
             key_file, alg = entry.get("key"), entry.get("alg")
         if not isinstance(key_file, str) or not key_file:
-            raise TrustConfigError(f"policy.yaml: trusted_issuers[{iss!r}] must name a PEM key file")
+            raise TrustConfigError(
+                f"policy.yaml: trusted_issuers[{iss!r}] must name a PEM key file"
+            )
         kp = Path(key_file)
         if not kp.is_absolute():
             kp = home_ / kp
         if not kp.exists():
-            raise TrustConfigError(f"policy.yaml: trusted_issuers[{iss!r}]: key file not found: {kp}")
+            raise TrustConfigError(
+                f"policy.yaml: trusted_issuers[{iss!r}]: key file not found: {kp}"
+            )
         try:
             key = load_pem_public_key(kp.read_bytes())
         except Exception as e:

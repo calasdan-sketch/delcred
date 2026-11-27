@@ -115,9 +115,7 @@ class _Handler(BaseHTTPRequestHandler):
                 from .exchange import verify as _verify
 
                 if not body.get("resource"):
-                    self._send(
-                        400, {"error": "resource is required (audience pinning)"}
-                    )
+                    self._send(400, {"error": "resource is required (audience pinning)"})
                     return
                 claims = _verify(
                     body["token"],

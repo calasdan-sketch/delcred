@@ -54,9 +54,7 @@ class Policy:
                 return g
         return None
 
-    def check(
-        self, user: str, agent: str, scope: str, resource: str, ttl: int
-    ) -> Grant:
+    def check(self, user: str, agent: str, scope: str, resource: str, ttl: int) -> Grant:
         """Validate a request against policy. Returns the grant (TTL clamped).
 
         Raises PolicyError if anything is not permitted.
@@ -64,8 +62,7 @@ class Policy:
         grant = self.grant_for(user, agent)
         if grant is None:
             raise PolicyError(
-                f"no delegation grant for user={user!r} agent={agent!r} "
-                "(deny by default)"
+                f"no delegation grant for user={user!r} agent={agent!r} (deny by default)"
             )
         if not isinstance(scope, str) or not isinstance(resource, str):
             raise PolicyError("scope and resource must be strings")
@@ -78,8 +75,7 @@ class Policy:
         unknown = wanted - grant.scopes
         if unknown:
             raise PolicyError(
-                f"scope(s) not granted: {sorted(unknown)} "
-                f"(grant allows: {sorted(grant.scopes)})"
+                f"scope(s) not granted: {sorted(unknown)} (grant allows: {sorted(grant.scopes)})"
             )
         if resource not in grant.resources:
             raise PolicyError(

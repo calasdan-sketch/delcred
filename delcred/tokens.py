@@ -251,8 +251,7 @@ def verify_delegation_token(
     # *users*, never delegations — otherwise its tokens would bypass policy.
     if claims.get("iss") != ISSUER_ID:
         raise InvalidToken(
-            f"delegation tokens must be issued by {ISSUER_ID!r}, "
-            f"not {claims.get('iss')!r}"
+            f"delegation tokens must be issued by {ISSUER_ID!r}, not {claims.get('iss')!r}"
         )
     if claims.get("kind") != "delegation":
         raise InvalidToken(f"not a delegation token (kind={claims.get('kind')!r})")
@@ -262,8 +261,7 @@ def verify_delegation_token(
         raise InvalidToken("not a delegation token (typ must be 'at+jwt')")
     if expected_resource is not None and claims.get("aud") != expected_resource:
         raise InvalidToken(
-            f"audience mismatch: token is for {claims.get('aud')!r}, "
-            f"not {expected_resource!r}"
+            f"audience mismatch: token is for {claims.get('aud')!r}, not {expected_resource!r}"
         )
     return claims
 

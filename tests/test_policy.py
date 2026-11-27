@@ -43,9 +43,7 @@ def test_resource_must_match_exactly(home):
             60,
         )
     with pytest.raises(PolicyError, match="not granted"):
-        pol.check(
-            "u_alice", "billing-agent", "invoices:read", "https://api.evil.test/v1", 60
-        )
+        pol.check("u_alice", "billing-agent", "invoices:read", "https://api.evil.test/v1", 60)
 
 
 def test_ttl_clamped_to_grant(home):
@@ -55,11 +53,7 @@ def test_ttl_clamped_to_grant(home):
 
 
 def test_ttl_clamped_to_global_max():
-    pol = Policy(
-        grants=[
-            Grant(user="u", agent="a", scopes={"x"}, resources=[RES], max_ttl=99999)
-        ]
-    )
+    pol = Policy(grants=[Grant(user="u", agent="a", scopes={"x"}, resources=[RES], max_ttl=99999)])
     g = pol.check("u", "a", "x", RES, 99999)
     assert pol.effective_ttl(g, 99999) == MAX_TTL
 

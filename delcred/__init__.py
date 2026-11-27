@@ -45,7 +45,7 @@ from .revocation import RevocationList
 from .tokens import ExpiredToken, InvalidToken, TokenError
 from .trust import TrustConfigError, add_trusted_issuer, trusted_issuers
 
-__version__ = "0.2.2"
+__version__ = "0.2.3"
 __all__ = [
     "DEFAULT_TTL",
     "TOKEN_TYPE_BROKER_KEY",
@@ -191,9 +191,7 @@ def agent_token(agent_id: str, ttl: int = 86400, base: Path | None = None) -> st
     return tokens.mint_agent_token(agent_id, ttl=ttl, base=base or _home())
 
 
-def trust_add(
-    iss: str, key_file: str, base: Path | None = None, alg: str = "EdDSA"
-) -> Path:
+def trust_add(iss: str, key_file: str, base: Path | None = None, alg: str = "EdDSA") -> Path:
     """Trust an external IdP's subject tokens: register its public key, pinned to ``alg``."""
     from ._common import home as _home
 

@@ -161,9 +161,7 @@ def test_audience_pinning_enforced(home):
     with pytest.raises(InvalidToken, match="audience mismatch"):
         verify_delegation_token(tok, expected_resource="https://evil.test", base=home)
     # correct audience passes
-    verify_delegation_token(
-        tok, expected_resource="https://api.acme.test/v1", base=home
-    )
+    verify_delegation_token(tok, expected_resource="https://api.acme.test/v1", base=home)
 
 
 def test_non_delegation_kind_rejected(home):
@@ -176,15 +174,11 @@ def test_missing_act_rejected(home):
     now = int(time.time())
     priv = keys.load_private(home)
     raw = priv.private_bytes(
-        __import__(
-            "cryptography.hazmat.primitives.serialization", fromlist=["x"]
-        ).Encoding.PEM,
+        __import__("cryptography.hazmat.primitives.serialization", fromlist=["x"]).Encoding.PEM,
         __import__(
             "cryptography.hazmat.primitives.serialization", fromlist=["x"]
         ).PrivateFormat.PKCS8,
-        __import__(
-            "cryptography.hazmat.primitives.serialization", fromlist=["x"]
-        ).NoEncryption(),
+        __import__("cryptography.hazmat.primitives.serialization", fromlist=["x"]).NoEncryption(),
     )
     tok = jwt.encode(
         {

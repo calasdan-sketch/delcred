@@ -191,11 +191,18 @@ def test_idp_bypass_regression_0_2_0(home, idp_keypair):
     delcred.trust_add(IDP_ISS, str(pub_path), base=home)
     forged = jwt.encode(
         {
-            "iss": IDP_ISS, "sub": "u_alice", "act": {"sub": "billing-agent"},
-            "kind": "delegation", "aud": "https://api.acme.test/v1",
-            "scope": "invoices:read", "iat": int(time.time()), "exp": int(time.time()) + 300,
+            "iss": IDP_ISS,
+            "sub": "u_alice",
+            "act": {"sub": "billing-agent"},
+            "kind": "delegation",
+            "aud": "https://api.acme.test/v1",
+            "scope": "invoices:read",
+            "iat": int(time.time()),
+            "exp": int(time.time()) + 300,
         },
-        priv_pem, algorithm="EdDSA", headers={"typ": "at+jwt"},
+        priv_pem,
+        algorithm="EdDSA",
+        headers={"typ": "at+jwt"},
     )
     with pytest.raises(InvalidToken, match="must be issued by"):
         delcred.verify(forged, expected_resource="https://api.acme.test/v1", base=home)
@@ -218,8 +225,12 @@ def test_external_issuer_cannot_assert_agents(home, subject, idp_keypair):
 def test_delegate_rejects_mismatched_user_assertion(home, subject, actor):
     with pytest.raises(ExchangeError, match="does not match"):
         delcred.delegate(
-            user="u_bob", scope="invoices:read", resource="https://api.acme.test/v1",
-            user_token=subject, agent_token=actor, base=home,
+            user="u_bob",
+            scope="invoices:read",
+            resource="https://api.acme.test/v1",
+            user_token=subject,
+            agent_token=actor,
+            base=home,
         )
 
 
@@ -254,7 +265,9 @@ def _signed(priv_pem, alg, iss, **extra):
 
 @pytest.fixture
 def rsa_idp(tmp_path):
-    return _pem_pair(rsa.generate_private_key(public_exponent=65537, key_size=2048), tmp_path, "rsa")
+    return _pem_pair(
+        rsa.generate_private_key(public_exponent=65537, key_size=2048), tmp_path, "rsa"
+    )
 
 
 def test_rs256_trusted_issuer_verifies(home, rsa_idp):
@@ -276,8 +289,10 @@ def test_rs256_external_subject_exchanges(home, actor, rsa_idp):
     delcred.trust_add(RSA_ISS, str(pub_path), base=home, alg="RS256")
     result = exchange(
         subject_token=_signed(priv_pem, "RS256", RSA_ISS),
-        actor_token=actor, scope="invoices:read",
-        resource="https://api.acme.test/v1", base=home,
+        actor_token=actor,
+        scope="invoices:read",
+        resource="https://api.acme.test/v1",
+        base=home,
     )
     assert result.claims["sub"] == "u_alice"
 
@@ -306,7 +321,9 @@ def test_hs256_with_rsa_public_pem_as_secret_rejected(home, rsa_idp):
 
     now = int(time.time())
     head = b64(_json.dumps({"alg": "HS256", "typ": "JWT"}).encode())
-    body = b64(_json.dumps({"iss": RSA_ISS, "sub": "u_alice", "iat": now, "exp": now + 300}).encode())
+    body = b64(
+        _json.dumps({"iss": RSA_ISS, "sub": "u_alice", "iat": now, "exp": now + 300}).encode()
+    )
     sig = hmac.new(pub_path.read_bytes(), f"{head}.{body}".encode(), hashlib.sha256).digest()
     forged = f"{head}.{body}.{b64(sig)}"
     with pytest.raises(InvalidToken):
@@ -314,7 +331,9 @@ def test_hs256_with_rsa_public_pem_as_secret_rejected(home, rsa_idp):
 
 
 def test_rsa_1024_key_refused_at_load(home, tmp_path):
-    _, pub_path = _pem_pair(rsa.generate_private_key(public_exponent=65537, key_size=1024), tmp_path, "weak")
+    _, pub_path = _pem_pair(
+        rsa.generate_private_key(public_exponent=65537, key_size=1024), tmp_path, "weak"
+    )
     with pytest.raises(TrustConfigError, match="2048"):
         delcred.trust_add(RSA_ISS, str(pub_path), base=home, alg="RS256")
     (home / "policy.yaml").write_text(
@@ -341,8 +360,11 @@ def test_rs256_issuer_cannot_assert_agents(home, subject, rsa_idp):
     ext_actor = _signed(priv_pem, "RS256", RSA_ISS, kind="agent")
     with pytest.raises(ExchangeError, match="actor_token must be issued by"):
         exchange(
-            subject_token=subject, actor_token=ext_actor, scope="invoices:read",
-            resource="https://api.acme.test/v1", base=home,
+            subject_token=subject,
+            actor_token=ext_actor,
+            scope="invoices:read",
+            resource="https://api.acme.test/v1",
+            base=home,
         )
 
 
@@ -358,6 +380,17 @@ def test_cli_trust_add_alg(home, rsa_idp):
     from delcred.cli import main
 
     priv_pem, pub_path = rsa_idp
-    main(["--home", str(home), "trust-add", "--iss", RSA_ISS,
-          "--key-file", str(pub_path), "--alg", "RS256"])
+    main(
+        [
+            "--home",
+            str(home),
+            "trust-add",
+            "--iss",
+            RSA_ISS,
+            "--key-file",
+            str(pub_path),
+            "--alg",
+            "RS256",
+        ]
+    )
     assert verify_signature(_signed(priv_pem, "RS256", RSA_ISS), base=home)["iss"] == RSA_ISS

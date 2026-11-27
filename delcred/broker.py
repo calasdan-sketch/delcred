@@ -155,9 +155,7 @@ class Broker:
         }
         revoked, _ = self.revocations.is_revoked(claims)
         if not revoked and match.get("delegation_jti"):
-            revoked, _ = self.revocations.is_revoked(
-                {**claims, "jti": match["delegation_jti"]}
-            )
+            revoked, _ = self.revocations.is_revoked({**claims, "jti": match["delegation_jti"]})
         # NOTE: single-use keys report False once consumed — the sidecar
         # then mints a fresh one instead of serving a dead credential.
         return not revoked
@@ -187,9 +185,7 @@ class Broker:
         revoked, why = self.revocations.is_revoked(claims)
         # Finding #1: also honor revocation of the bound delegation JWT.
         if not revoked and match.get("delegation_jti"):
-            revoked, why = self.revocations.is_revoked(
-                {**claims, "jti": match["delegation_jti"]}
-            )
+            revoked, why = self.revocations.is_revoked({**claims, "jti": match["delegation_jti"]})
         if revoked:
             raise self._reject("revoked", jti=match["jti"], detail=why)
         if match.get("single_use"):

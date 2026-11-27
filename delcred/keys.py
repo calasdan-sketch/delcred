@@ -52,9 +52,7 @@ def generate(base: Path | None = None) -> tuple[Ed25519PrivateKey, Ed25519Public
 def load_private(base: Path | None = None) -> Ed25519PrivateKey:
     priv_path, _ = key_paths(base)
     if not priv_path.exists():
-        raise FileNotFoundError(
-            f"no issuer key at {priv_path} — run `delcred init` first"
-        )
+        raise FileNotFoundError(f"no issuer key at {priv_path} — run `delcred init` first")
     assert_private(priv_path)
     return serialization.load_pem_private_key(priv_path.read_bytes(), password=None)
 
@@ -62,9 +60,7 @@ def load_private(base: Path | None = None) -> Ed25519PrivateKey:
 def load_public(base: Path | None = None) -> Ed25519PublicKey:
     _, pub_path = key_paths(base)
     if not pub_path.exists():
-        raise FileNotFoundError(
-            f"no issuer public key at {pub_path} — run `delcred init` first"
-        )
+        raise FileNotFoundError(f"no issuer public key at {pub_path} — run `delcred init` first")
     return serialization.load_pem_public_key(pub_path.read_bytes())
 
 
