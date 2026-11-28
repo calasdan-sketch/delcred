@@ -9,7 +9,7 @@ description = "Short-lived, per-task, per-user-scoped credentials for AI agents 
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
-authors = [{ name = "Calas Automations Inc.", email = "calasdan-sketch@users.noreply.github.com" }]
+authors = [{ name = "Calas Automations Inc.", email = "office@calasautomations.com" }]
 keywords = ["agents", "oauth", "delegation", "credentials", "zero-trust", "rfc8693"]
 classifiers = [
     "Development Status :: 3 - Alpha",
